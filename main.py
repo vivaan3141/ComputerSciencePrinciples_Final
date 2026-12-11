@@ -1,6 +1,9 @@
 
 from cmu_graphics import *
 
+
+
+
 app.scene = 1
 app.keys = 0
 app.crate = False
@@ -13,10 +16,16 @@ key1 = Group(
     Rect(115, 201, 35, 8, fill='gold')
 )
 
+
+
 crate = Group(
     Rect(75, 165, 100, 85, fill='burlywood'),
     Label('crate', 125, 210, size=16)
 )
+
+
+
+
 
 count1 = Label('keys: 0/3', 330, 370, size=14)
 
@@ -32,6 +41,9 @@ room1 = Group(
     count1
 )
 
+
+
+
 b3 = Group(
     Rect(85, 220, 55, 55, fill='lightYellow'),
     Label('3', 112, 247, size=22)
@@ -41,6 +53,14 @@ b1 = Group(
     Rect(172, 220, 55, 55, fill='lightYellow'),
     Label('1', 199, 247, size=22)
 )
+
+
+
+
+
+
+
+
 
 b4 = Group(
     Rect(259, 220, 55, 55, fill='lightYellow'),
@@ -54,6 +74,10 @@ key2 = Group(
 key2.visible = False
 
 count2 = Label('keys: 1/3', 330, 370, size=14)
+
+
+
+
 
 room2 = Group(
     Rect(0, 0, 400, 400, fill='honeydew'),
@@ -100,6 +124,10 @@ room2.visible = False
 room3.visible = False
 
 
+
+
+
+
 def onMousePress(x, y):
     if app.scene == 1:
         if not app.crate and crate.hits(x, y):
@@ -133,6 +161,10 @@ def onMousePress(x, y):
             app.keys += 1
             count2.value = 'keys: ' + str(app.keys) + '/3'
 
+
+
+
+        
         elif 285 <= x <= 360 and 20 <= y <= 65:
             if app.keys == 2:
                 room2.visible = False
@@ -144,14 +176,27 @@ def onMousePress(x, y):
             vent.visible = False
             app.vent = True
 
+
+        
         elif app.vent and key3.hits(x, y):
             key3.visible = False
             app.keys += 1
             count3.value = 'keys: ' + str(app.keys) + '/3'
 
+
+
+
+        
         elif app.keys == 3 and 245 <= x <= 345 and 130 <= y <= 310:
             app.escaped = True
             Label('you escaped!', 200, 100, size=28, fill='green', bold=True)
 
 
 cmu_graphics.run()
+
+
+
+
+
+
+
