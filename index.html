@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>alien escape room</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2025.3.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2025.3.1/core.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 30px 12px;
+            background: #f5f3ee;
+            color: #333;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        h1 { font-size: 25px; font-weight: normal; }
+        p { font-size: 14px; }
+        canvas {
+            width: min(400px, 95vw);
+            height: auto;
+            border: 2px solid #777;
+            background: white;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        #status { min-height: 22px; }
+    </style>
+</head>
+<body>
+    <h1>alien escape room</h1>
+    <p>click around to find the keys and escape</p>
+    <canvas id="game" width="400" height="400"></canvas>
+    <p id="status">loading game...</p>
+    <script type="py" src="./main.py" config="./pyscript.toml"></script>
+</body>
+</html>
