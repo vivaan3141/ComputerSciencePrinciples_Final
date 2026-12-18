@@ -1,63 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Alien Escape Room</title>
-
-    <link rel="stylesheet"
-          href="https://pyscript.net/releases/2024.11.1/core.css">
-    <script type="module"
-            src="https://pyscript.net/releases/2024.11.1/core.js"></script>
-
-    <style>
-        body {
-            background: white;
-            color: #222;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            margin: 0;
-            padding: 20px;
-        }
-
-        h1 {
-            margin-bottom: 8px;
-        }
-
-        canvas {
-            display: block;
-            width: 100%;
-            max-width: 600px;
-            height: auto;
-            margin: 20px auto;
-            border: 3px solid #222;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-
-        button {
-            background: #7030a0;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 24px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #542276;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Spaceship Escape</title>
+<style>
+html,body{margin:0;min-height:100%;background:#fff;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding:16px;box-sizing:border-box}
+canvas{display:block;width:min(400px,calc(100vw - 32px));height:auto;aspect-ratio:1/1;background:blue;touch-action:manipulation}
+</style>
 </head>
 <body>
-    <h1>ALIEN ESCAPE ROOM</h1>
-    <p>CLICK OBJECTS TO FIND THE KEYS AND ESCAPE</p>
+<canvas id="game" width="400" height="400" aria-label="Alien Spaceship Escape game"></canvas>
+<script>
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const app={};
 
-    <canvas id="game" width="600" height="600"></canvas>
-    <p id="msg">LOADING GAME...</p>
-    <button id="restart">RESTART</button>
-
-    <script type="py" src="./main.py"></script>
+function inside(x,y,left,top,width,height){return left<=x&&x<=left+width&&top<=y&&y<=top+height}
+function rect(x,y,w,h,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
+function line(x1,y1,x2,y2,fill,w){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=fill;ctx.lineWidth=w;ctx.stroke()}
+function circle(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
+function label(t,x,y,size,fill,bold=false){ctx.fillStyle=fill;ctx.font=`${bold?'bold ':''}${size}px Arial, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y)}
+function keyShape(x,y){
+  rect(x+10,y-4,32,8,'yellow');rect(x+25,y+3,7,9,'yellow');rect(x+36,y+3,6,9,'yellow');
+  circle(x,y,12,'yellow');circle(x,y,5,'blue');
+}
+function arrow(x,y,right){rect(x,y,40,30,'purple');label(right?'>':'<',x+20,y+15,20,'yellow')}
+function roomBase(name){
+  label(name,200,25,20,'white',true);
+  label('Keys: '+String(app.keys)+'/3',200,48,13,'yellow');
+  label(app.message,200,370,14,'white');
+}
+function roomOne(){
+  roomBase('Room 1: Cargo');
+  rect(45,105,80,65,'green');label('Cargo Bay',85,185,13,'white');
+  if(!app.crateOpen){
+    rect(190,125,130,90,'green');line(195,130,315,210,'purple',5);line(315,130,195,210,'purple',5);
+    label('Crate',255,170,16,'white',true);
+  }else if(!app.key1Taken){keyShape(230,165)}
+  if(app.key1Taken){arrow(340,310,true)}
+}
+function roomTwo(){
+  roomBase('Room 2: Control');arrow(20,310,false);
+  label('Code: 3 1 4',200,92,16,'white');label(app.code,200,115,16,'yellow');
+  for(let n=1;n<5;n++){const x=70+(n-1)*45;rect(x,145,38,35,'green');label(String(n),x+19,162,17,'white')}
+  if(app.screenOpen&&!app.key2Taken){keyShape(280,162)}
+  if(app.key2Taken){arrow(340,310,true)}
+}
+function roomThree(){
+  roomBase('Final room... Find the key to escape');arrow(20,310,false);
+  label('Vent',102,95,15,'white');rect(40,110,125,110,'green');
+  if(!app.ventOpen){for(let y=135;y<200;y+=12){rect(57,y,90,5,'purple')}}
+  else if(!app.key3Taken){keyShape(80,165)}
+  label('Escape Pod',275,95,15,'white');rect(210,110,130,130,'green');
+  line(275,110,275,240,'purple',4);circle(315,170,6,'yellow');
+}
+function winScreen(){
+  label('You Escaped from the alien ship!',200,165,25,'yellow',true);
+  label('Click to play again',200,205,15,'white');
+}
+function drawGame(){
+  rect(0,0,400,400,'blue');
+  if(app.escaped){winScreen()}
+  else if(app.scene===1){roomOne()}
+  else if(app.scene===2){roomTwo()}
+  else if(app.scene===3){roomThree()}
+}
+function resetGame(){
+  app.scene=1;app.keys=0;app.crateOpen=false;app.key1Taken=false;app.code='';
+  app.screenOpen=false;app.key2Taken=false;app.ventOpen=false;app.key3Taken=false;
+  app.escaped=false;app.message='Find the first key (Hint - Its in a box).';
+}
+function onMousePress(mouseX,mouseY){
+  if(app.escaped){resetGame()}
+  else if(app.scene===1){
+    if(!app.crateOpen){
+      if(inside(mouseX,mouseY,190,125,130,90)){app.crateOpen=true;app.message='Take the key.'}
+      else{app.message='Click the crate.'}
+    }else if(!app.key1Taken){
+      if(inside(mouseX,mouseY,218,153,54,24)){app.key1Taken=true;app.keys+=1;app.message='Move on to the next room.'}
+      else{app.message='Click the key.'}
+    }else if(inside(mouseX,mouseY,340,310,40,30)){app.scene=2;app.message='Enter the code.. Hint: what is Pi?.'}
+  }else if(app.scene===2){
+    if(inside(mouseX,mouseY,20,310,40,30)){app.scene=1;app.message='Cargo Bay.'}
+    else if(app.key2Taken&&inside(mouseX,mouseY,340,310,40,30)){app.scene=3;app.message='Check the vent.'}
+    else if(!app.screenOpen){
+      for(let n=1;n<5;n++){
+        const x=70+(n-1)*45;
+        if(inside(mouseX,mouseY,x,145,38,35)){
+          app.code+=String(n);
+          if(app.code==='314'){app.screenOpen=true;app.message='Take the key.'}
+          else if(app.code.length===3){app.code='';app.message='Wrong code. Hint: It is the first 3 digits.'}
+        }
+      }
+    }else if(!app.key2Taken){
+      if(inside(mouseX,mouseY,268,150,54,24)){app.key2Taken=true;app.keys+=1;app.message='Move on.. to the FINAL ROOM'}
+      else{app.message='Take the key.'}
+    }
+  }else if(app.scene===3){
+    if(inside(mouseX,mouseY,20,310,40,30)){app.scene=2;app.message='Control Room.'}
+    else if(!app.ventOpen&&inside(mouseX,mouseY,40,110,125,110)){app.ventOpen=true;app.message='Take the key.'}
+    else if(app.ventOpen&&!app.key3Taken&&inside(mouseX,mouseY,68,153,54,24)){
+      app.key3Taken=true;app.keys+=1;app.message='Click the escape pod to leave the ship'
+    }else if(inside(mouseX,mouseY,210,110,130,130)){
+      if(app.keys===3){app.escaped=true}
+      else{app.message='You need all 3 keys. Make sure you have them.'}
+    }
+  }
+  drawGame();
+}
+function getCanvasPoint(event){
+  const b=canvas.getBoundingClientRect();
+  return{x:(event.clientX-b.left)*(400/b.width),y:(event.clientY-b.top)*(400/b.height)};
+}
+canvas.addEventListener('click',event=>{const p=getCanvasPoint(event);onMousePress(p.x,p.y)});
+resetGame();drawGame();
+</script>
 </body>
 </html>
